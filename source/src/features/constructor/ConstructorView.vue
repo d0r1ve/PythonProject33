@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import { useConstructor } from "./useConstructor";
+import AppIcon from "../../ui/components/AppIcon.vue";
 import RecipeCard from "../../ui/components/RecipeCard.vue";
 
 const {
@@ -14,6 +15,12 @@ const draggedId = ref(null);
 const onDragStart = (event, ing) => {
   draggedId.value = ing.id;
   event.dataTransfer?.setData("text/plain", String(ing.id));
+};
+
+const onDragLeave = (event) => {
+  if (!event.currentTarget.contains(event.relatedTarget)) {
+    isDragOver.value = false;
+  }
 };
 
 const onDrop = async (event) => {
@@ -52,7 +59,7 @@ onMounted(loadIngredients);
       class="panel-surface drop-zone"
       :class="{ 'is-dragover': isDragOver }"
       @dragover.prevent="isDragOver = true"
-      @dragleave="isDragOver = false"
+      @dragleave="onDragLeave"
       @drop.prevent="onDrop"
     >
       <h2 class="modal-title">Выбранные ингредиенты</h2>
@@ -60,7 +67,7 @@ onMounted(loadIngredients);
         <span v-for="ing in selectedIngredients" :key="ing.id" class="ingredient-chip">
           <span>{{ ing.title }}</span>
           <button type="button" class="icon-btn" aria-label="Убрать" @click="removeIngredient(ing.id)">
-            <span class="material-symbols-rounded">close</span>
+            <AppIcon name="close" :size="18" />
           </button>
         </span>
       </div>

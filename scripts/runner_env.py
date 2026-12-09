@@ -60,7 +60,11 @@ def ensure_node_modules(root: Path) -> None:
             print("    Установите Node.js для запуска клиентской части.")
             sys.exit(1)
         print("[*] Установка npm-зависимостей в source/...")
-        res = subprocess.run([npm_bin, "install"], cwd=root / "source", shell=(sys.platform == "win32"))
+        res = subprocess.run(
+            [npm_bin, "install"],
+            cwd=root / "source",
+            shell=(sys.platform == "win32"),
+        )
         if res.returncode != 0:
             print("[!] Ошибка при выполнении npm install.")
             sys.exit(res.returncode)

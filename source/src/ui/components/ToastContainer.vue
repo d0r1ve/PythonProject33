@@ -1,5 +1,6 @@
 <script setup>
 import { useToastStore } from "../stores/toast_store";
+import AppIcon from "./AppIcon.vue";
 
 const { toasts, dismiss } = useToastStore();
 </script>
@@ -10,7 +11,7 @@ const { toasts, dismiss } = useToastStore();
       <div class="toast-head">
         <strong>Новый рецепт: {{ toast.title }}</strong>
         <button type="button" class="icon-btn" aria-label="Закрыть" @click="dismiss(toast.id)">
-          <span class="material-symbols-rounded">close</span>
+          <AppIcon name="close" />
         </button>
       </div>
       <router-link :to="toast.link" class="btn btn-secondary-soft" @click="dismiss(toast.id)">

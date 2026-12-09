@@ -35,6 +35,7 @@ watch(() => route.params.id, (newId) => {
       <span>{{ recipe.formatted_time }}</span>
       <span>{{ recipe.difficulty }}</span>
       <span v-if="Number(recipe.price) > 0">{{ recipe.price }} ₽</span>
+      <span v-else>Бесплатно</span>
     </div>
     <div v-if="recipe.images?.length" class="detail-gallery">
       <img v-if="activeImage" :src="resolveMediaUrl(activeImage)" :alt="recipe.title" class="detail-hero">

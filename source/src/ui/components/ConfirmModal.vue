@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, onUnmounted } from "vue";
+import AppIcon from "./AppIcon.vue";
 
 const props = defineProps({
   open: { type: Boolean, required: true },
@@ -26,7 +27,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeyDown));
       <div class="modal-head">
         <h2 class="modal-title">{{ title }}</h2>
         <button type="button" class="icon-btn" aria-label="Закрыть" @click="emit('cancel')">
-          <span class="material-symbols-rounded">close</span>
+          <AppIcon name="close" />
         </button>
       </div>
       <p>{{ message }}</p>

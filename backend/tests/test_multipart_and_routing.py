@@ -1,4 +1,4 @@
-"""Тесты PATCH multipart/form-data, Exists-фильтрации и MIME-типов SPA."""
+"""Тесты PATCH multipart, Exists-фильтрации по ингредиентам и отдачи SPA ассетов."""
 
 from decimal import Decimal
 from pathlib import Path
@@ -20,9 +20,9 @@ class MultipartAndRoutingTests(TestCase):
         self.client = Client()
         self.user = AccountService.register_user("Шеф", "shef@example.com", "Shef#1")
         self.token = JwtEngine.create_token(self.user.id, self.user.role, self.user.email)
-        self.cat = Category.objects.create(name="Итальянская")
-        self.ing1 = Ingredient.objects.create(title="Мука", unit="кг")
-        self.ing2 = Ingredient.objects.create(title="Сыр", unit="кг")
+        self.cat, _ = Category.objects.get_or_create(name="Итальянская")
+        self.ing1, _ = Ingredient.objects.get_or_create(title="Мука", defaults={"unit": "кг"})
+        self.ing2, _ = Ingredient.objects.get_or_create(title="Сыр", defaults={"unit": "кг"})
 
     def test_patch_multipart_updates_recipe(self) -> None:
         with tempfile.TemporaryDirectory() as tmp, override_settings(MEDIA_ROOT=tmp):

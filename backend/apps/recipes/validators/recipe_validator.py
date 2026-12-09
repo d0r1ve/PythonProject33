@@ -52,12 +52,17 @@ def validate_recipe_fields(
 def _parse_price(raw: Any, errors: dict[str, list[str]]) -> Decimal:
     """Проверяет цену: пусто/0 (бесплатно) или строго > 100."""
     text = str(raw if raw is not None else "").strip()
-    if text in {"", "0", "0.0", "0.00"}:
+    if not text:
         return Decimal("0.00")
     try:
         val = Decimal(text.replace(",", "."))
     except InvalidOperation:
         errors.setdefault("price", []).append("Укажите корректную числовую стоимость.")
+        return Decimal("0.00")
+    if val < 0:
+        errors.setdefault("price", []).append("Цена не может быть отрицательной.")
+        return Decimal("0.00")
+    if val == Decimal("0"):
         return Decimal("0.00")
     if val <= Decimal("100"):
         errors.setdefault("price", []).append("Цена платного рецепта должна быть строго больше 100.")

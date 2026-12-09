@@ -20,37 +20,39 @@ class OrdersAndWebhookApiTests(TestCase):
         self.client = Client()
         self.buyer = AccountService.register_user("Покупатель", "buyer@example.com", "Buyer#1")
         self.token = JwtEngine.create_token(self.buyer.id, self.buyer.role, self.buyer.email)
-        cat = Category.objects.create(name="Французская")
+        cat, _ = Category.objects.get_or_create(name="Французская")
         self.free_recipe = Recipe.objects.create(
-            title="Тост", description="Быстрый хрустящий тост к утреннему завтраку на каждый день.",
-            cooking_time=10, difficulty="легко", price=Decimal("0.00"), category=cat, user=self.buyer,
+            title="Тост",
+            description="Быстрый хрустящий тост к утреннему завтраку на каждый день.",
+            cooking_time=10, difficulty="легко", price=Decimal("0.00"),
+            category=cat, user=self.buyer,
         )
         self.paid_recipe = Recipe.objects.create(
-            title="Тартар", description="Изысканное фирменное блюдо французской кухни по секретному рецепту.",
-            cooking_time=30, difficulty="сложно", price=Decimal("490.00"), category=cat, user=self.buyer,
+            title="Тартар",
+            description="Изысканное фирменное блюдо французской кухни по секретному рецепту.",
+            cooking_time=30, difficulty="сложно", price=Decimal("490.00"),
+            category=cat, user=self.buyer,
         )
-        self.step = Step.objects.create(recipe=self.paid_recipe, title="Нарезка", description="Мелко нарубить.", order=1)
+        self.step = Step.objects.create(
+            recipe=self.paid_recipe, title="Нарезка", description="Мелко нарубить.", order=1
+        )
 
     def test_purchase_webhook_and_step_progress_flow(self) -> None:
+        auth_hdr = {"HTTP_AUTHORIZATION": f"Bearer {self.token}"}
         free_res = self.client.post(
-            "/api/purchase",
-            data=json.dumps({"recipe_id": self.free_recipe.id}),
-            content_type="application/json",
-            HTTP_AUTHORIZATION=f"Bearer {self.token}",
+            "/api/purchase", data=json.dumps({"recipe_id": self.free_recipe.id}),
+            content_type="application/json", **auth_hdr,
         )
         self.assertEqual(free_res.status_code, 400)
-        not_paid_step = self.client.post(
+        not_paid = self.client.post(
             f"/api/steps/{self.step.id}/complete",
             data=json.dumps({"recipe_id": self.paid_recipe.id, "completed": True}),
-            content_type="application/json",
-            HTTP_AUTHORIZATION=f"Bearer {self.token}",
+            content_type="application/json", **auth_hdr,
         )
-        self.assertEqual(not_paid_step.status_code, 403)
+        self.assertEqual(not_paid.status_code, 403)
         created = self.client.post(
-            "/api/purchase",
-            data=json.dumps({"recipe_id": self.paid_recipe.id}),
-            content_type="application/json",
-            HTTP_AUTHORIZATION=f"Bearer {self.token}",
+            "/api/purchase", data=json.dumps({"recipe_id": self.paid_recipe.id}),
+            content_type="application/json", **auth_hdr,
         )
         self.assertEqual(created.status_code, 201)
         pid = created.json()["purchase_id"]
@@ -62,19 +64,17 @@ class OrdersAndWebhookApiTests(TestCase):
         )
         self.assertEqual(paid.status_code, 200)
         dup = self.client.post(
-            "/api/webhook",
-            data=json.dumps({"purchase_id": md5_id, "status": "paid"}),
+            "/api/webhook", data=json.dumps({"purchase_id": md5_id, "status": "paid"}),
             content_type="application/json",
         )
         self.assertEqual(dup.status_code, 409)
         done = self.client.post(
             f"/api/steps/{self.step.id}/complete",
             data=json.dumps({"recipe_id": self.paid_recipe.id, "completed": True}),
-            content_type="application/json",
-            HTTP_AUTHORIZATION=f"Bearer {self.token}",
+            content_type="application/json", **auth_hdr,
         )
         self.assertEqual(done.status_code, 200)
-        prog = self.client.get(f"/api/purchase/{pid}/progress", HTTP_AUTHORIZATION=f"Bearer {self.token}")
+        prog = self.client.get(f"/api/purchase/{pid}/progress", **auth_hdr)
         self.assertEqual(prog.json()["completed_steps"], 1)
 
     def test_webhook_expired_and_bad_card(self) -> None:

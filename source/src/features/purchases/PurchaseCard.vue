@@ -17,6 +17,12 @@ const secondsLeft = computed(() => {
   return Math.max(0, diff);
 });
 
+const displayStatus = computed(() => (
+  props.purchase.status === "pending" && secondsLeft.value <= 0
+    ? "expired"
+    : props.purchase.status
+));
+
 const openPay = () => {
   if (!props.purchase.payment_link) return;
   const parsed = new URL(props.purchase.payment_link, window.location.origin);
@@ -53,13 +59,13 @@ onUnmounted(() => {
       <router-link :to="`/recipes/${purchase.recipe.id}`" class="recipe-card-title">
         {{ purchase.recipe.title }}
       </router-link>
-      <span>{{ purchase.amount }} ₽ — {{ purchase.status }}</span>
+      <span>{{ purchase.amount }} ₽ — {{ displayStatus }}</span>
     </div>
-    <div v-if="purchase.status === 'pending' && secondsLeft > 0" class="page-header">
+    <div v-if="displayStatus === 'pending' && secondsLeft > 0" class="page-header">
       <span class="field-label">Ожидает оплаты ({{ secondsLeft }} сек.)</span>
       <button type="button" class="btn btn-primary" @click="openPay">Перейти к оплате</button>
     </div>
-    <div v-if="purchase.status === 'paid'" class="field-group">
+    <div v-if="displayStatus === 'paid'" class="field-group">
       <span class="field-label">
         Прогресс: {{ purchase.completed_steps }} из {{ purchase.total_steps }}
       </span>

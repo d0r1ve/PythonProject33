@@ -3,10 +3,11 @@
 from django.urls import re_path
 from apps.api.views import (
     auth_views, favorite_views, purchase_views, recipe_views,
-    step_views, taxonomy_views, webhook_view,
+    root_view, step_views, taxonomy_views, webhook_view,
 )
 
 urlpatterns = [
+    re_path(r"^$", root_view.api_root_view, name="api_root"),
     re_path(r"^register/?$", auth_views.register_view),
     re_path(r"^auth/?$", auth_views.auth_view),
     re_path(r"^me/?$", auth_views.me_view),
@@ -22,4 +23,5 @@ urlpatterns = [
     re_path(r"^purchase/(?P<purchase_id>\d+)/progress/?$", step_views.purchase_progress_view),
     re_path(r"^steps/(?P<step_id>\d+)/complete/?$", step_views.complete_step_view),
     re_path(r"^webhook/?$", webhook_view.payment_webhook_view),
+    re_path(r"^.*$", root_view.api_not_found_view, name="api_catchall"),
 ]

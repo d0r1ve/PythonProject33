@@ -40,9 +40,10 @@
   gap: 16px;
 }
 
-.material-symbols-rounded {
-  font-size: 20px;
-  line-height: 1;
+.app-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
   color: currentColor;
   user-select: none;
 }

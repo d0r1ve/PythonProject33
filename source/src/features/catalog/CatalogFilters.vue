@@ -1,4 +1,5 @@
 <script setup>
+import { computed, onUnmounted } from "vue";
 import AppSelect from "../../ui/components/AppSelect.vue";
 
 const props = defineProps({
@@ -7,6 +8,12 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["apply"]);
+let priceDebounceTimer = null;
+
+const categoryOptions = computed(() => [
+  { value: "", label: "Все категории" },
+  ...props.categories.map((c) => ({ value: c.id, label: c.name })),
+]);
 
 const difficultyOpts = [
   { value: "", label: "Любая сложность" },
@@ -28,17 +35,35 @@ const sortOpts = [
   { value: "time_asc", label: "Время: по возрастанию" },
   { value: "time_desc", label: "Время: по убыванию" },
 ];
+
+const clearPriceTimer = () => {
+  if (priceDebounceTimer !== null) {
+    clearTimeout(priceDebounceTimer);
+    priceDebounceTimer = null;
+  }
+};
+
+const onPriceInput = () => {
+  clearPriceTimer();
+  priceDebounceTimer = setTimeout(() => {
+    priceDebounceTimer = null;
+    emit("apply");
+  }, 350);
+};
+
+const onPriceChange = () => {
+  clearPriceTimer();
+  emit("apply");
+};
+
+onUnmounted(clearPriceTimer);
 </script>
 
 <template>
   <div class="filters-bar">
     <div class="field-group">
       <label class="field-label">Категория</label>
-      <AppSelect
-        v-model="filters.category_id"
-        :options="[{ value: '', label: 'Все категории' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]"
-        @update:model-value="emit('apply')"
-      />
+      <AppSelect v-model="filters.category_id" :options="categoryOptions" @update:model-value="emit('apply')" />
     </div>
     <div class="field-group">
       <label class="field-label">Сложность</label>
@@ -56,7 +81,8 @@ const sortOpts = [
         min="0"
         class="input input-white"
         placeholder="0"
-        @change="emit('apply')"
+        @input="onPriceInput"
+        @change="onPriceChange"
       >
     </div>
     <div class="field-group">

@@ -19,6 +19,22 @@
   font-size: 14px;
 }
 
+.attached-trigger .app-icon {
+  transition: transform 150ms ease;
+}
+
+.attached-select.is-open .attached-trigger .app-icon {
+  transform: rotate(180deg);
+}
+
+.attached-trigger-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  flex: 1;
+}
+
 .attached-trigger.is-soft {
   background: var(--surface-field);
 }
@@ -62,4 +78,12 @@
 .attached-option:hover,
 .attached-option.is-active {
   background: var(--surface-hover);
+}
+
+.attached-empty {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  user-select: none;
+  white-space: nowrap;
 }

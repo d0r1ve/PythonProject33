@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from apps.admin_panel.decorators import require_admin_session
 from apps.admin_panel.form_parsers import (
     attach_ingredient_errors,
+    attach_step_errors,
     build_initial_recipe_form_data,
     extract_admin_recipe_data,
 )
@@ -43,13 +44,18 @@ def _handle_form(request: HttpRequest, recipe: Recipe | None) -> HttpResponse:
         ing_clean = validate_ingredients_payload(parsed["ingredients"], errors)
         attach_ingredient_errors(parsed["ingredients"], errors)
         steps_clean = validate_steps_payload(parsed["steps"], errors)
+        attach_step_errors(parsed["steps"], errors)
         media_sync = RecipeMediaSyncService()
         kept_count = (
-            recipe.images.exclude(id__in=parsed["delete_image_ids"]).count() if recipe else 0
+            recipe.images.exclude(id__in=parsed["delete_image_ids"]).count()
+            if recipe
+            else 0
         )
         validated_files = []
         if kept_count + len(parsed["files"]) < 2:
-            errors.setdefault("images", []).append("Необходимо минимум 2 изображения рецепта.")
+            errors.setdefault("images", []).append(
+                "Необходимо минимум 2 изображения рецепта."
+            )
         elif parsed["files"]:
             try:
                 validated_files = media_sync.validate_files(parsed["files"])

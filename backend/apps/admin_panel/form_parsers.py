@@ -11,20 +11,23 @@ def extract_admin_recipe_data(request: HttpRequest) -> dict[str, Any]:
     ing_ids = post.getlist("ingredient_id")
     ing_qtys = post.getlist("ingredient_quantity")
     ing_units = post.getlist("ingredient_unit")
+    ing_count = max(len(ing_ids), len(ing_qtys), len(ing_units))
     ingredients: list[dict[str, Any]] = []
-    for idx, ing_id in enumerate(ing_ids):
+    for idx in range(ing_count):
+        ing_id = ing_ids[idx] if idx < len(ing_ids) else ""
         qty = ing_qtys[idx] if idx < len(ing_qtys) else ""
         unit = ing_units[idx] if idx < len(ing_units) else ""
-        if str(ing_id).strip() or str(qty).strip():
-            ingredients.append({"id": ing_id, "quantity": qty, "unit": unit})
+        ingredients.append({"id": ing_id, "quantity": qty, "unit": unit})
+
     step_titles = post.getlist("step_title")
     step_descs = post.getlist("step_description")
+    step_count = max(len(step_titles), len(step_descs))
     steps: list[dict[str, Any]] = []
-    for idx in range(max(len(step_titles), len(step_descs))):
+    for idx in range(step_count):
         title = step_titles[idx] if idx < len(step_titles) else ""
         desc = step_descs[idx] if idx < len(step_descs) else ""
-        if str(title).strip() or str(desc).strip():
-            steps.append({"title": title, "description": desc})
+        steps.append({"title": title, "description": desc})
+
     delete_ids = [int(x) for x in post.getlist("delete_image_ids") if x.isdigit()]
     return {
         "fields": {
@@ -54,6 +57,16 @@ def attach_ingredient_errors(
         row["unit_errors"] = errors.get(f"ingredients.{idx}.unit", [])
 
 
+def attach_step_errors(
+    rows: list[dict[str, Any]],
+    errors: dict[str, list[str]],
+) -> None:
+    """Привязывает списки ошибок валидации к каждой строке шагов формы."""
+    for idx, row in enumerate(rows):
+        row["title_errors"] = errors.get(f"steps.{idx}.title", [])
+        row["description_errors"] = errors.get(f"steps.{idx}.description", [])
+
+
 def build_initial_recipe_form_data(recipe: Recipe | None) -> dict[str, Any]:
     """Подготавливает начальные значения полей формы рецепта для GET-запроса."""
     if recipe is None:
@@ -69,7 +82,11 @@ def build_initial_recipe_form_data(recipe: Recipe | None) -> dict[str, Any]:
             "category_id": recipe.category_id,
         },
         "ingredients": [
-            {"id": str(link.ingredient_id), "quantity": str(link.quantity), "unit": link.unit}
+            {
+                "id": str(link.ingredient_id),
+                "quantity": str(link.quantity),
+                "unit": link.unit,
+            }
             for link in recipe.recipe_ingredients.all()
         ],
         "steps": [

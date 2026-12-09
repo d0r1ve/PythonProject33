@@ -10,7 +10,7 @@ from scripts.runner_env import (
     verify_dependencies,
 )
 from scripts.runner_proc import start_backend, start_frontend, supervise
-from scripts.runner_tasks import run_build, run_migrate, run_tests
+from scripts.runner_tasks import run_build, run_migrate, run_seed_demo, run_tests
 
 ROOT_DIR = Path(__file__).resolve().parent
 
@@ -18,8 +18,16 @@ ROOT_DIR = Path(__file__).resolve().parent
 def parse_args() -> argparse.Namespace:
     """Разбирает флаги командной строки для режимов запуска."""
     parser = argparse.ArgumentParser(description="Запуск платформы «Кухни мира»")
-    parser.add_argument("--build", action="store_true", help="Собрать SPA и запустить только Django")
-    parser.add_argument("--test", action="store_true", help="Запустить тесты бэкенда и сборку SPA")
+    parser.add_argument(
+        "--build",
+        action="store_true",
+        help="Собрать SPA и запустить только Django",
+    )
+    parser.add_argument(
+        "--test",
+        action="store_true",
+        help="Запустить тесты бэкенда и сборку SPA",
+    )
     return parser.parse_args()
 
 
@@ -35,6 +43,7 @@ def main() -> None:
         sys.exit(run_tests(ROOT_DIR, py_bin))
 
     run_migrate(ROOT_DIR, py_bin)
+    run_seed_demo(ROOT_DIR, py_bin)
 
     if args.build:
         run_build(ROOT_DIR)

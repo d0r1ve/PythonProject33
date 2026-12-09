@@ -36,8 +36,8 @@ class AdminPanelTests(TestCase):
 
     def test_category_protect_ingredient_cascade_and_order_delete(self) -> None:
         self.client.post("/admin/login/", {"email": "admin@champ2026.lan", "password": "champ2026"})
-        cat = Category.objects.create(name="Грузинская")
-        ing = Ingredient.objects.create(title="Кинза", unit="шт")
+        cat, _ = Category.objects.get_or_create(name="Грузинская")
+        ing, _ = Ingredient.objects.get_or_create(title="Кинза", defaults={"unit": "шт"})
         recipe = Recipe.objects.create(
             title="Хинкали",
             description="Сочные традиционные грузинские хинкали с ароматной зеленью внутри.",
@@ -47,9 +47,7 @@ class AdminPanelTests(TestCase):
             category=cat,
             user=self.user,
         )
-        RecipeIngredient.objects.create(
-            recipe=recipe, ingredient=ing, quantity=Decimal("2.0"), unit="шт"
-        )
+        RecipeIngredient.objects.create(recipe=recipe, ingredient=ing, quantity=Decimal("2.0"), unit="шт")
         self.client.post(f"/admin/categories/{cat.id}/delete/")
         self.assertTrue(Category.objects.filter(id=cat.id).exists())
         self.client.post(f"/admin/ingredients/{ing.id}/delete/")

@@ -51,16 +51,26 @@ const submit = async () => {
       </div>
       <div class="field-group">
         <label class="field-label">Пароль</label>
-        <input v-model="form.password" type="password" class="input" :class="{ 'is-invalid': errors.password }">
+        <input
+          v-model="form.password"
+          type="password"
+          class="input"
+          :class="{ 'is-invalid': errors.password }"
+        >
         <span v-for="msg in errors.password" :key="msg" class="field-error">{{ msg }}</span>
       </div>
       <div class="field-group">
         <label class="field-label">Повтор пароля</label>
-        <input v-model="form.passwordConfirm" type="password" class="input" :class="{ 'is-invalid': errors.passwordConfirm }">
+        <input
+          v-model="form.passwordConfirm"
+          type="password"
+          class="input"
+          :class="{ 'is-invalid': errors.passwordConfirm }"
+        >
         <span v-for="msg in errors.passwordConfirm" :key="msg" class="field-error">{{ msg }}</span>
       </div>
       <label class="recipe-meta">
-        <input v-model="form.agree" type="checkbox">
+        <input v-model="form.agree" type="checkbox" :class="{ 'is-invalid': errors.agree }">
         <span>Согласен с правилами платформы</span>
       </label>
       <span v-for="msg in errors.agree" :key="msg" class="field-error">{{ msg }}</span>

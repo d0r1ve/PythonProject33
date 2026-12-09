@@ -11,67 +11,46 @@ const route = useRoute();
 const router = useRouter();
 const { user, loadMe } = useAuthStore();
 const recipeId = computed(() => route.params.id || null);
-const fatalError = ref("");
+const loadError = ref("");
+const submitError = ref("");
 let routeLoadSeq = 0;
 
 const {
   form, categories, allIngredients, existingImages, newImages,
-  deleteIds, defaultChoice, errors, isSubmitting,
+  deleteIds, defaultChoice, errors, isSubmitting, isRecipeLoaded,
+  handleAddFiles, handleRemoveNew, handleToggleDelete,
   loadDictionaries, loadRecipe, submitForm, resetForm, revokeNewPreviews,
+  clearFieldError, clearListErrors,
 } = useRecipeForm();
 
-const handleAddFiles = (files) => {
-  files.forEach((file) => {
-    newImages.value.push({ file, previewUrl: URL.createObjectURL(file) });
-  });
-};
-
-const handleRemoveNew = (idx) => {
-  const removed = newImages.value[idx];
-  if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
-  newImages.value.splice(idx, 1);
-};
-
-const handleToggleDelete = (imgId) => {
-  if (deleteIds.value.includes(imgId)) {
-    deleteIds.value = deleteIds.value.filter((id) => id !== imgId);
-  } else {
-    deleteIds.value = [...deleteIds.value, imgId];
-  }
-};
+const canShowForm = computed(() => !recipeId.value || (isRecipeLoaded.value && !loadError.value));
 
 const handleSubmit = async () => {
-  fatalError.value = "";
+  submitError.value = "";
   try {
     const saved = await submitForm(recipeId.value);
     if (saved?.id) router.push(`/recipes/${saved.id}`);
   } catch (err) {
-    fatalError.value = err.message || "Ошибка сохранения рецепта";
+    submitError.value = err.message || "Ошибка сохранения рецепта";
   }
 };
 
 const initForRoute = async (id) => {
   const seq = ++routeLoadSeq;
-  fatalError.value = "";
+  loadError.value = "";
+  submitError.value = "";
   resetForm();
   try {
     const me = user.value || (await loadMe());
     await loadDictionaries();
     if (seq !== routeLoadSeq) return;
-    if (id) {
-      await loadRecipe(id, me?.id, () => seq !== routeLoadSeq);
-    }
+    if (id) await loadRecipe(id, me?.id, () => seq !== routeLoadSeq);
   } catch (err) {
-    if (seq === routeLoadSeq) {
-      fatalError.value = err.message || "Доступ запрещён";
-    }
+    if (seq === routeLoadSeq) loadError.value = err.message || "Доступ запрещён";
   }
 };
 
-watch(() => route.params.id, (newId) => {
-  initForRoute(newId || null);
-}, { immediate: true });
-
+watch(() => route.params.id, (newId) => initForRoute(newId || null), { immediate: true });
 onUnmounted(() => {
   routeLoadSeq += 1;
   revokeNewPreviews();
@@ -82,8 +61,15 @@ onUnmounted(() => {
   <header class="page-header">
     <h1 class="page-title">{{ recipeId ? "Редактировать рецепт" : "Создать рецепт" }}</h1>
   </header>
-  <form class="panel-surface" @submit.prevent="handleSubmit" novalidate>
-    <RecipeFormFields :form="form" :categories="categories" :errors="errors" />
+  <div v-if="loadError" class="panel-surface field-error">{{ loadError }}</div>
+  <div v-else-if="recipeId && !isRecipeLoaded" class="panel-surface">Загрузка рецепта...</div>
+  <form v-if="canShowForm" class="panel-surface" @submit.prevent="handleSubmit" novalidate>
+    <RecipeFormFields
+      :form="form"
+      :categories="categories"
+      :errors="errors"
+      :on-clear-error="clearFieldError"
+    />
     <RecipeImagesPicker
       v-model:default-choice="defaultChoice"
       :existing-images="existingImages"
@@ -94,9 +80,15 @@ onUnmounted(() => {
       @toggle-delete="handleToggleDelete"
       @remove-new="handleRemoveNew"
     />
-    <RecipeDynamicLists :form="form" :all-ingredients="allIngredients" :errors="errors" />
-    <span v-if="fatalError" class="field-error">{{ fatalError }}</span>
+    <RecipeDynamicLists
+      :form="form"
+      :all-ingredients="allIngredients"
+      :errors="errors"
+      :on-clear-error="clearFieldError"
+      :on-clear-list-errors="clearListErrors"
+    />
     <div class="modal-actions">
+      <span v-if="submitError" class="field-error">{{ submitError }}</span>
       <button type="submit" class="btn btn-primary" :disabled="isSubmitting">Сохранить</button>
     </div>
   </form>

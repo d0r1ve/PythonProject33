@@ -1,12 +1,14 @@
-"""Корневые маршруты Django: админ-панель, REST API, медиафайлы и SPA."""
+"""Корневые маршруты Django: админ-панель, REST API, статика, медиа и SPA."""
 
 import mimetypes
 from pathlib import Path
 from django.conf import settings
+from django.contrib.staticfiles.views import serve as staticfiles_serve
 from django.http import FileResponse, Http404, HttpRequest, HttpResponse
 from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 from django.views.static import serve
+from apps.api.views.root_view import api_root_view
 
 SPA_MIME_TYPES = {
     ".js": "application/javascript; charset=utf-8",
@@ -49,7 +51,9 @@ def serve_spa_fallback(request: HttpRequest) -> HttpResponse:
 urlpatterns = [
     path("admin", RedirectView.as_view(url="/admin/", permanent=False)),
     path("admin/", include("apps.admin_panel.urls")),
+    path("api", api_root_view, name="api_root_no_slash"),
     path("api/", include("apps.api.urls")),
+    re_path(r"^static/(?P<path>.*)$", staticfiles_serve, {"insecure": True}),
     re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
     re_path(r"^(?!(?:admin|api|media|static|ws)(?:/|$)).*$", serve_spa_fallback),
 ]

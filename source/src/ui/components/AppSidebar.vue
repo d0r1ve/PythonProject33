@@ -1,6 +1,7 @@
 <script setup>
 import { useRouter } from "vue-router";
 import { useAuthStore } from "../../core/auth/auth_store";
+import AppIcon from "./AppIcon.vue";
 import AppLogo from "./AppLogo.vue";
 
 const router = useRouter();
@@ -27,19 +28,19 @@ const handleLogout = () => {
       <span>Кухни мира</span>
     </router-link>
     <router-link to="/recipes/create" class="btn btn-primary">
-      <span class="material-symbols-rounded">add</span>
+      <AppIcon name="add" />
       <span>Создать рецепт</span>
     </router-link>
     <nav class="sidebar-nav" aria-label="Основная навигация">
       <router-link v-for="item in navItems" :key="item.to" :to="item.to" class="sidebar-link">
-        <span class="material-symbols-rounded">{{ item.icon }}</span>
+        <AppIcon :name="item.icon" />
         <span>{{ item.label }}</span>
       </router-link>
     </nav>
     <div class="sidebar-footer">
       <span class="sidebar-user">{{ user?.name || user?.email || "Профиль" }}</span>
       <button type="button" class="icon-btn" aria-label="Выйти" title="Выйти" @click="handleLogout">
-        <span class="material-symbols-rounded">logout</span>
+        <AppIcon name="logout" />
       </button>
     </div>
   </aside>

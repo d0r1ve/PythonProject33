@@ -1,7 +1,7 @@
 <script setup>
 import { resolveMediaUrl } from "../../core/http/api_client";
 
-const props = defineProps({
+defineProps({
   existingImages: { type: Array, required: true },
   newImages: { type: Array, required: true },
   deleteIds: { type: Array, required: true },
@@ -21,7 +21,14 @@ const onFileChange = (event) => {
 <template>
   <div class="field-group">
     <label class="field-label">Изображения (минимум 2, мин. 500x500, до 2 МБ)</label>
-    <input type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="input" :class="{ 'is-invalid': errors.images }" @change="onFileChange">
+    <input
+      type="file"
+      multiple
+      accept=".jpg,.jpeg,.png,.webp"
+      class="input"
+      :class="{ 'is-invalid': errors.images }"
+      @change="onFileChange"
+    >
     <span v-for="msg in errors.images" :key="msg" class="field-error">{{ msg }}</span>
     <div class="thumb-strip">
       <div v-for="img in existingImages" :key="img.id" class="field-group">
@@ -30,13 +37,18 @@ const onFileChange = (event) => {
           <input
             type="radio"
             name="default_choice"
+            :disabled="deleteIds.includes(img.id)"
             :checked="defaultChoice === `existing:${img.id}`"
             @change="emit('update:defaultChoice', `existing:${img.id}`)"
           >
           <span>По умолчанию</span>
         </label>
         <label class="recipe-meta">
-          <input type="checkbox" :checked="deleteIds.includes(img.id)" @change="emit('toggle-delete', img.id)">
+          <input
+            type="checkbox"
+            :checked="deleteIds.includes(img.id)"
+            @change="emit('toggle-delete', img.id)"
+          >
           <span>Удалить</span>
         </label>
       </div>
@@ -51,7 +63,9 @@ const onFileChange = (event) => {
           >
           <span>По умолчанию</span>
         </label>
-        <button type="button" class="btn btn-secondary-soft" @click="emit('remove-new', idx)">Убрать</button>
+        <button type="button" class="btn btn-secondary-soft" @click="emit('remove-new', idx)">
+          Убрать
+        </button>
       </div>
     </div>
   </div>

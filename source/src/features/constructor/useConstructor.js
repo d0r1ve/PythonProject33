@@ -8,6 +8,7 @@ export function useConstructor() {
   const availableIngredients = ref([]);
   const selectedIngredients = ref([]);
   const matchedRecipes = ref([]);
+  let searchSeq = 0;
 
   const remainingIngredients = computed(() => {
     const chosenIds = new Set(selectedIngredients.value.map((i) => i.id));
@@ -15,6 +16,7 @@ export function useConstructor() {
   });
 
   const refreshSearch = async () => {
+    const seq = ++searchSeq;
     if (!selectedIngredients.value.length) {
       matchedRecipes.value = [];
       return;
@@ -22,7 +24,9 @@ export function useConstructor() {
     const qs = new URLSearchParams({ per_page: "20" });
     selectedIngredients.value.forEach((ing) => qs.append("ingredients[]", String(ing.id)));
     const res = await apiRequest(`/api/recipes?${qs.toString()}`);
-    matchedRecipes.value = res.data || [];
+    if (seq === searchSeq) {
+      matchedRecipes.value = res.data || [];
+    }
   };
 
   const addIngredient = async (ing) => {
