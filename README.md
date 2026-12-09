@@ -18,6 +18,8 @@
 
    Задайте `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`,
    секретные ключи и `PUBLIC_FRONTEND_URL`.
+   Для быстрой локальной отладки без MySQL допускается `USE_SQLITE=1`
+   в `.env` (создаётся файл `backend/db.sqlite3`; основной режим — MySQL).
 
 3. Выполните миграции (администратор `admin@champ2026.lan` / `champ2026`
    создаётся автоматически миграцией `accounts.0002_seed_admin`):
@@ -66,7 +68,7 @@
     cd backend
     python manage.py test tests
 
-Локальный прогон в изоляции без MySQL (только для юнит-тестов):
+Локальный прогон в изоляции без MySQL (in-memory SQLite):
 
     cd backend
     USE_SQLITE_FOR_TESTS=1 python manage.py test tests

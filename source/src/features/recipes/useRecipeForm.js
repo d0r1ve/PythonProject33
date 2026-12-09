@@ -1,9 +1,10 @@
 import { reactive, ref } from "vue";
 import { apiRequest } from "../../core/http/api_client";
 import { validateRecipeClient } from "../../core/validation/validators";
+import { buildRecipeFormData, createEmptyRecipeForm } from "./recipe_form_payload";
 
 /**
- * Логика загрузки справочников, изображений и отправки формы создания/правки рецепта.
+ * Логика загрузки справочников, сброса состояния, изображений и отправки формы.
  */
 export function useRecipeForm() {
   const categories = ref([]);
@@ -14,29 +15,41 @@ export function useRecipeForm() {
   const defaultChoice = ref("new:0");
   const errors = ref({});
   const isSubmitting = ref(false);
+  const dictionariesLoaded = ref(false);
 
-  const form = reactive({
-    title: "",
-    description: "",
-    cooking_time: "",
-    difficulty: "",
-    price: "",
-    category_id: "",
-    ingredients: [],
-    steps: [{ title: "", description: "" }],
-  });
+  const form = reactive(createEmptyRecipeForm());
+
+  const revokeNewPreviews = () => {
+    newImages.value.forEach((item) => {
+      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+    });
+  };
+
+  const resetForm = () => {
+    revokeNewPreviews();
+    Object.assign(form, createEmptyRecipeForm());
+    existingImages.value = [];
+    newImages.value = [];
+    deleteIds.value = [];
+    defaultChoice.value = "new:0";
+    errors.value = {};
+    isSubmitting.value = false;
+  };
 
   const loadDictionaries = async () => {
+    if (dictionariesLoaded.value) return;
     const [catRes, ingRes] = await Promise.all([
       apiRequest("/api/categories"),
       apiRequest("/api/ingredients"),
     ]);
     categories.value = catRes.data || [];
     allIngredients.value = ingRes.data || [];
+    dictionariesLoaded.value = true;
   };
 
-  const loadRecipe = async (id, currentUserId) => {
+  const loadRecipe = async (id, currentUserId, isStale = () => false) => {
     const data = await apiRequest(`/api/recipes/${id}`);
+    if (isStale()) return;
     if (currentUserId && data.user_id !== currentUserId) {
       throw new Error("Редактирование чужих рецептов запрещено.");
     }
@@ -47,7 +60,11 @@ export function useRecipeForm() {
       difficulty: data.difficulty,
       price: Number(data.price) > 0 ? data.price : "",
       category_id: data.category?.id || "",
-      ingredients: (data.ingredients || []).map((i) => ({ id: i.id, quantity: i.quantity, unit: i.unit })),
+      ingredients: (data.ingredients || []).map((i) => ({
+        id: i.id,
+        quantity: i.quantity,
+        unit: i.unit,
+      })),
       steps: (data.steps || []).map((s) => ({ title: s.title, description: s.description })),
     });
     existingImages.value = data.images || [];
@@ -59,18 +76,7 @@ export function useRecipeForm() {
     const kept = existingImages.value.filter((i) => !deleteIds.value.includes(i.id)).length;
     errors.value = validateRecipeClient(form, kept + newImages.value.length);
     if (Object.keys(errors.value).length) return null;
-    const fd = new FormData();
-    ["title", "description", "cooking_time", "difficulty", "price", "category_id"].forEach((k) => {
-      fd.append(k, String(form[k] ?? ""));
-    });
-    fd.append("ingredients", JSON.stringify(form.ingredients.filter((i) => i.id)));
-    fd.append("steps", JSON.stringify(form.steps));
-    fd.append("default_image_choice", defaultChoice.value);
-    if (defaultChoice.value.startsWith("new:")) {
-      fd.append("default_image_index", defaultChoice.value.split(":")[1]);
-    }
-    if (deleteIds.value.length) fd.append("delete_image_ids", JSON.stringify(deleteIds.value));
-    newImages.value.forEach((item) => fd.append("images[]", item.file));
+    const fd = buildRecipeFormData(form, newImages.value, deleteIds.value, defaultChoice.value);
     isSubmitting.value = true;
     try {
       const path = recipeId ? `/api/recipes/${recipeId}` : "/api/recipes";
@@ -86,6 +92,7 @@ export function useRecipeForm() {
 
   return {
     form, categories, allIngredients, existingImages, newImages,
-    deleteIds, defaultChoice, errors, isSubmitting, loadDictionaries, loadRecipe, submitForm,
+    deleteIds, defaultChoice, errors, isSubmitting,
+    loadDictionaries, loadRecipe, submitForm, resetForm, revokeNewPreviews,
   };
 }

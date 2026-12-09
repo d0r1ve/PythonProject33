@@ -1,7 +1,8 @@
-"""Разбор полей формы создания/редактирования рецепта в админ-панели."""
+"""Разбор полей формы, начальные данные и привязка ошибок рецепта в админ-панели."""
 
 from typing import Any
 from django.http import HttpRequest
+from apps.recipes.models.recipe import Recipe
 
 
 def extract_admin_recipe_data(request: HttpRequest) -> dict[str, Any]:
@@ -39,4 +40,41 @@ def extract_admin_recipe_data(request: HttpRequest) -> dict[str, Any]:
         "delete_image_ids": delete_ids,
         "default_choice": post.get("default_image_choice", "new:0"),
         "files": request.FILES.getlist("images"),
+    }
+
+
+def attach_ingredient_errors(
+    rows: list[dict[str, Any]],
+    errors: dict[str, list[str]],
+) -> None:
+    """Привязывает списки ошибок валидации к каждой строке ингредиентов формы."""
+    for idx, row in enumerate(rows):
+        row["id_errors"] = errors.get(f"ingredients.{idx}.id", [])
+        row["quantity_errors"] = errors.get(f"ingredients.{idx}.quantity", [])
+        row["unit_errors"] = errors.get(f"ingredients.{idx}.unit", [])
+
+
+def build_initial_recipe_form_data(recipe: Recipe | None) -> dict[str, Any]:
+    """Подготавливает начальные значения полей формы рецепта для GET-запроса."""
+    if recipe is None:
+        return {"fields": {}, "ingredients": [], "steps": [], "default_choice": "new:0"}
+    default_img = next((i for i in recipe.images.all() if i.is_default), None)
+    return {
+        "fields": {
+            "title": recipe.title,
+            "description": recipe.description,
+            "cooking_time": recipe.cooking_time,
+            "difficulty": recipe.difficulty,
+            "price": "" if recipe.price == 0 else str(recipe.price),
+            "category_id": recipe.category_id,
+        },
+        "ingredients": [
+            {"id": str(link.ingredient_id), "quantity": str(link.quantity), "unit": link.unit}
+            for link in recipe.recipe_ingredients.all()
+        ],
+        "steps": [
+            {"title": s.title, "description": s.description}
+            for s in recipe.steps.all().order_by("order", "id")
+        ],
+        "default_choice": f"existing:{default_img.id}" if default_img else "new:0",
     }

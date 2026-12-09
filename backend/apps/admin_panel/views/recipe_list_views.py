@@ -5,11 +5,17 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from apps.admin_panel.decorators import require_admin_session
-from apps.recipes.models.recipe import Recipe
+from apps.recipes.models.recipe import Recipe, RecipeImage
 from apps.recipes.models.taxonomy import Category
 from apps.recipes.services.recipe_mutation import RecipeMutationService
 from apps.recipes.services.recipe_query import RecipeQueryService
 from core.formatting.time_formatter import format_cooking_time
+
+
+def _pick_default_image(recipe: Recipe) -> RecipeImage | None:
+    """Выбирает фото по умолчанию из предзагруженного списка без лишних SQL-запросов."""
+    images = list(recipe.images.all())
+    return next((img for img in images if img.is_default), images[0] if images else None)
 
 
 @require_admin_session
@@ -21,8 +27,11 @@ def admin_recipes_list_view(request: HttpRequest) -> HttpResponse:
     paginator = Paginator(qs, 5)
     page_obj = paginator.get_page(request.GET.get("page") or 1)
     rows = [
-        {"recipe": r, "formatted_time": format_cooking_time(r.cooking_time),
-         "default_img": next((i for i in r.images.all() if i.is_default), r.images.first())}
+        {
+            "recipe": r,
+            "formatted_time": format_cooking_time(r.cooking_time),
+            "default_img": _pick_default_image(r),
+        }
         for r in page_obj.object_list
     ]
     query_no_page = request.GET.copy()

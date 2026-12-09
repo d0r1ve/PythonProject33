@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, onUnmounted, reactive, ref } from "vue";
+import { getToken } from "../../core/auth/auth_store";
 import { apiRequest } from "../../core/http/api_client";
 import { connectRecipeSocket } from "../../core/realtime/recipe_socket";
 import { useToastStore } from "../../ui/stores/toast_store";
@@ -10,6 +11,7 @@ import RecipeCard from "../../ui/components/RecipeCard.vue";
 const { pushRecipeToast } = useToastStore();
 const recipes = ref([]);
 const categories = ref([]);
+const loadError = ref("");
 const pagination = reactive({ currentPage: 1, lastPage: 1 });
 const filters = reactive({
   category_id: "",
@@ -20,6 +22,7 @@ const filters = reactive({
 });
 
 let stopSocket = null;
+let isDisposed = false;
 
 const buildQuery = (page) => {
   const qs = new URLSearchParams({ page: String(page), per_page: "5", sort: filters.sort });
@@ -38,23 +41,43 @@ const buildQuery = (page) => {
 };
 
 const fetchCatalog = async (page = 1) => {
-  const res = await apiRequest(`/api/recipes?${buildQuery(page)}`);
-  recipes.value = res.data || [];
-  pagination.currentPage = res.current_page || 1;
-  pagination.lastPage = res.last_page || 1;
+  if (!getToken()) return false;
+  loadError.value = "";
+  try {
+    const res = await apiRequest(`/api/recipes?${buildQuery(page)}`);
+    if (isDisposed) return false;
+    recipes.value = res.data || [];
+    pagination.currentPage = res.current_page || 1;
+    pagination.lastPage = res.last_page || 1;
+    return true;
+  } catch (err) {
+    loadError.value = err.message || "Не удалось загрузить каталог";
+    return false;
+  }
 };
 
 onMounted(async () => {
-  const catRes = await apiRequest("/api/categories");
-  categories.value = catRes.data || [];
-  await fetchCatalog(1);
-  stopSocket = connectRecipeSocket(({ id, title }) => {
-    pushRecipeToast({ recipeId: id, title });
-  });
+  if (!getToken()) return;
+  try {
+    const catRes = await apiRequest("/api/categories");
+    if (isDisposed || !getToken()) return;
+    categories.value = catRes.data || [];
+    const ok = await fetchCatalog(1);
+    if (!ok || isDisposed || !getToken()) return;
+    stopSocket = connectRecipeSocket(({ id, title }) => {
+      pushRecipeToast({ recipeId: id, title });
+    });
+  } catch {
+    // Прерываем дальнейшую загрузку при ошибке авторизации или сети
+  }
 });
 
 onUnmounted(() => {
-  if (stopSocket) stopSocket();
+  isDisposed = true;
+  if (stopSocket) {
+    stopSocket();
+    stopSocket = null;
+  }
 });
 </script>
 
@@ -63,7 +86,8 @@ onUnmounted(() => {
     <h1 class="page-title">Каталог рецептов</h1>
   </header>
   <CatalogFilters :filters="filters" :categories="categories" @apply="fetchCatalog(1)" />
-  <div v-if="recipes.length" class="recipes-grid">
+  <div v-if="loadError" class="panel-surface field-error">{{ loadError }}</div>
+  <div v-else-if="recipes.length" class="recipes-grid">
     <RecipeCard v-for="recipe in recipes" :key="recipe.id" :recipe="recipe" />
   </div>
   <div v-else class="panel-surface">По выбранным параметрам рецепты не найдены.</div>

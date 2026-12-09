@@ -2,8 +2,8 @@
 
 from decimal import Decimal, InvalidOperation
 from typing import Any
-from django.db.models import Count, Q, QuerySet
-from apps.recipes.models.recipe import Recipe
+from django.db.models import Exists, OuterRef, QuerySet
+from apps.recipes.models.recipe import Recipe, RecipeIngredient
 
 SORT_MAP = {
     "newest_desc": ("-created_at", "-id"),
@@ -34,14 +34,12 @@ class RecipeQueryService:
         qs = cls._apply_time_filters(qs, params)
         qs = cls._apply_price_filters(qs, params)
         if ingredient_ids:
-            unique_ids = list(dict.fromkeys(ingredient_ids))
-            qs = qs.annotate(
-                matched_ing=Count(
-                    "recipe_ingredients",
-                    filter=Q(recipe_ingredients__ingredient_id__in=unique_ids),
-                    distinct=True,
+            for ing_id in dict.fromkeys(ingredient_ids):
+                has_ingredient = RecipeIngredient.objects.filter(
+                    recipe_id=OuterRef("pk"),
+                    ingredient_id=ing_id,
                 )
-            ).filter(matched_ing=len(unique_ids))
+                qs = qs.filter(Exists(has_ingredient))
         sort_key = str(params.get("sort") or "newest_desc")
         order_fields = SORT_MAP.get(sort_key, SORT_MAP["newest_desc"])
         return qs.order_by(*order_fields)
@@ -83,9 +81,8 @@ class RecipeQueryService:
         price_max = _to_decimal(params.get("price_max"))
         if price_min is not None:
             qs = qs.filter(price__gte=price_min)
-        if price_max is not None:
-            if not (zero_is_unlimited and price_max == 0):
-                qs = qs.filter(price__lte=price_max)
+        if price_max is not None and not (zero_is_unlimited and price_max == 0):
+            qs = qs.filter(price__lte=price_max)
         return qs
 
 

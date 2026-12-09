@@ -1,4 +1,4 @@
-"""Тесты серверной админ-панели /admin: доступ, категории, ингредиенты и заказы."""
+"""Тесты серверной админ-панели /admin: доступ, редирект, категории и заказы."""
 
 from datetime import timedelta
 from decimal import Decimal
@@ -11,11 +11,19 @@ from apps.recipes.models.taxonomy import Category, Ingredient
 
 
 class AdminPanelTests(TestCase):
-    """Проверяет авторизацию, защиту категорий, каскад ингредиентов и удаление заказов."""
+    """Проверяет редирект /admin, авторизацию, защиту категорий и заказы."""
 
     def setUp(self) -> None:
         self.client = Client()
         self.user = AccountService.register_user("Юзер", "user@example.com", "User#1")
+
+    def test_admin_without_slash_redirects_to_admin(self) -> None:
+        res = self.client.get("/admin")
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res["Location"], "/admin/")
+        followed = self.client.get("/admin", follow=True)
+        self.assertEqual(followed.status_code, 200)
+        self.assertContains(followed, "Вход в панель администратора")
 
     def test_admin_login_and_user_rejection(self) -> None:
         bad = self.client.post("/admin/login/", {"email": "admin@champ2026.lan", "password": "bad"})
@@ -31,10 +39,17 @@ class AdminPanelTests(TestCase):
         cat = Category.objects.create(name="Грузинская")
         ing = Ingredient.objects.create(title="Кинза", unit="шт")
         recipe = Recipe.objects.create(
-            title="Хинкали", description="Сочные традиционные грузинские хинкали с ароматной зеленью внутри.",
-            cooking_time=45, difficulty="средне", price=Decimal("200.00"), category=cat, user=self.user,
+            title="Хинкали",
+            description="Сочные традиционные грузинские хинкали с ароматной зеленью внутри.",
+            cooking_time=45,
+            difficulty="средне",
+            price=Decimal("200.00"),
+            category=cat,
+            user=self.user,
         )
-        RecipeIngredient.objects.create(recipe=recipe, ingredient=ing, quantity=Decimal("2.0"), unit="шт")
+        RecipeIngredient.objects.create(
+            recipe=recipe, ingredient=ing, quantity=Decimal("2.0"), unit="шт"
+        )
         self.client.post(f"/admin/categories/{cat.id}/delete/")
         self.assertTrue(Category.objects.filter(id=cat.id).exists())
         self.client.post(f"/admin/ingredients/{ing.id}/delete/")

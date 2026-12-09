@@ -12,11 +12,6 @@ const router = useRouter();
 const nowMs = ref(Date.now());
 let timer = null;
 
-const progressPercent = computed(() => {
-  if (!props.purchase.total_steps) return 0;
-  return Math.round((props.purchase.completed_steps / props.purchase.total_steps) * 100);
-});
-
 const secondsLeft = computed(() => {
   const diff = Math.floor((new Date(props.purchase.expires_at).getTime() - nowMs.value) / 1000);
   return Math.max(0, diff);
@@ -42,7 +37,9 @@ const toggleStep = async (step) => {
 };
 
 onMounted(() => {
-  timer = setInterval(() => { nowMs.value = Date.now(); }, 1000);
+  timer = setInterval(() => {
+    nowMs.value = Date.now();
+  }, 1000);
 });
 
 onUnmounted(() => {
@@ -63,10 +60,14 @@ onUnmounted(() => {
       <button type="button" class="btn btn-primary" @click="openPay">Перейти к оплате</button>
     </div>
     <div v-if="purchase.status === 'paid'" class="field-group">
-      <span class="field-label">Прогресс: {{ purchase.completed_steps }} из {{ purchase.total_steps }}</span>
-      <div class="progress-track">
-        <div class="progress-fill" :class="`w-${progressPercent}`" :data-percent="progressPercent" />
-      </div>
+      <span class="field-label">
+        Прогресс: {{ purchase.completed_steps }} из {{ purchase.total_steps }}
+      </span>
+      <progress
+        class="progress-native"
+        :value="purchase.completed_steps"
+        :max="Math.max(1, purchase.total_steps)"
+      />
       <label v-for="step in purchase.steps" :key="step.id" class="recipe-meta">
         <input type="checkbox" :checked="step.completed" @change="toggleStep(step)">
         <span>{{ step.order }}. {{ step.title }}</span>

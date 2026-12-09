@@ -19,9 +19,15 @@ const fetchMine = async (page = 1) => {
 
 const confirmDelete = async () => {
   if (!deleteTarget.value) return;
-  await apiRequest(`/api/recipes/${deleteTarget.value.id}`, { method: "DELETE" });
-  recipes.value = recipes.value.filter((item) => item.id !== deleteTarget.value.id);
+  const targetId = deleteTarget.value.id;
+  await apiRequest(`/api/recipes/${targetId}`, { method: "DELETE" });
+  recipes.value = recipes.value.filter((item) => item.id !== targetId);
   deleteTarget.value = null;
+  if (recipes.value.length === 0 && currentPage.value > 1) {
+    await fetchMine(currentPage.value - 1);
+  } else if (lastPage.value > currentPage.value) {
+    await fetchMine(currentPage.value);
+  }
 };
 
 onMounted(() => fetchMine(1));
@@ -35,7 +41,9 @@ onMounted(() => fetchMine(1));
   <div v-if="recipes.length" class="recipes-grid">
     <RecipeCard v-for="recipe in recipes" :key="recipe.id" :recipe="recipe">
       <template #actions>
-        <router-link :to="`/recipes/${recipe.id}/edit`" class="btn btn-secondary-soft">Редактировать</router-link>
+        <router-link :to="`/recipes/${recipe.id}/edit`" class="btn btn-secondary-soft">
+          Редактировать
+        </router-link>
         <button type="button" class="btn btn-danger" @click="deleteTarget = recipe">Удалить</button>
       </template>
     </RecipeCard>

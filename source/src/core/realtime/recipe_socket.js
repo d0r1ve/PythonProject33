@@ -1,14 +1,23 @@
 /**
- * Подключается к WebSocket-каналу уведомлений о новых рецептах с безопасным закрытием.
+ * Подключается к WebSocket-каналу уведомлений о новых рецептах с очисткой таймера.
  */
 export function connectRecipeSocket(onRecipeCreated) {
   const configured = (import.meta.env.VITE_WS_URL || "").trim();
   const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
   const url = configured || `${proto}//${window.location.host}/ws/recipes/`;
   let socket = null;
+  let reconnectTimer = null;
   let closedManually = false;
 
+  const clearReconnect = () => {
+    if (reconnectTimer !== null) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+  };
+
   const openSocket = () => {
+    if (closedManually) return;
     socket = new WebSocket(url);
     socket.onmessage = (event) => {
       try {
@@ -21,8 +30,11 @@ export function connectRecipeSocket(onRecipeCreated) {
       }
     };
     socket.onclose = () => {
-      if (!closedManually) {
-        setTimeout(openSocket, 3000);
+      if (!closedManually && reconnectTimer === null) {
+        reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          openSocket();
+        }, 3000);
       }
     };
   };
@@ -31,8 +43,13 @@ export function connectRecipeSocket(onRecipeCreated) {
 
   return () => {
     closedManually = true;
-    if (socket && socket.readyState <= WebSocket.OPEN) {
-      socket.close();
+    clearReconnect();
+    if (socket) {
+      socket.onclose = null;
+      socket.onmessage = null;
+      socket.onerror = null;
+      if (socket.readyState <= WebSocket.OPEN) socket.close();
+      socket = null;
     }
   };
 }

@@ -1,40 +1,15 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
-import { apiRequest } from "../../core/http/api_client";
+import { onMounted, ref } from "vue";
+import { useConstructor } from "./useConstructor";
 import RecipeCard from "../../ui/components/RecipeCard.vue";
 
-const availableIngredients = ref([]);
-const selectedIngredients = ref([]);
-const matchedRecipes = ref([]);
+const {
+  availableIngredients, selectedIngredients, matchedRecipes,
+  remainingIngredients, addIngredient, removeIngredient, loadIngredients,
+} = useConstructor();
+
 const isDragOver = ref(false);
 const draggedId = ref(null);
-
-const remainingIngredients = computed(() => {
-  const chosenIds = new Set(selectedIngredients.value.map((i) => i.id));
-  return availableIngredients.value.filter((i) => !chosenIds.has(i.id));
-});
-
-const refreshSearch = async () => {
-  if (!selectedIngredients.value.length) {
-    matchedRecipes.value = [];
-    return;
-  }
-  const qs = new URLSearchParams({ per_page: "20" });
-  selectedIngredients.value.forEach((ing) => qs.append("ingredients[]", String(ing.id)));
-  const res = await apiRequest(`/api/recipes?${qs.toString()}`);
-  matchedRecipes.value = res.data || [];
-};
-
-const addIngredient = async (ing) => {
-  if (selectedIngredients.value.some((i) => i.id === ing.id)) return;
-  selectedIngredients.value = [...selectedIngredients.value, ing];
-  await refreshSearch();
-};
-
-const removeIngredient = async (ingId) => {
-  selectedIngredients.value = selectedIngredients.value.filter((i) => i.id !== ingId);
-  await refreshSearch();
-};
 
 const onDragStart = (event, ing) => {
   draggedId.value = ing.id;
@@ -49,10 +24,7 @@ const onDrop = async (event) => {
   if (found) await addIngredient(found);
 };
 
-onMounted(async () => {
-  const res = await apiRequest("/api/ingredients");
-  availableIngredients.value = res.data || [];
-});
+onMounted(loadIngredients);
 </script>
 
 <template>

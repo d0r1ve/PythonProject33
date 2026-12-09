@@ -6,6 +6,7 @@ __pycache__/
 venv/
 .env
 *.sqlite3
+backend/db.sqlite3
 backend/media/recipes/
 backend/staticfiles/
 

@@ -5,23 +5,43 @@
   </div>
   <div id="ingredients-container" class="d-flex flex-column gap-2">
     {% for row in form_data.ingredients %}
-    <div class="row g-2 align-items-center ingredient-row">
+    <div class="row g-2 align-items-start ingredient-row">
       <div class="col-md-5">
-        <select name="ingredient_id" class="form-select">
+        <select name="ingredient_id" class="form-select {% if row.id_errors %}is-invalid{% endif %}">
+          <option value="">Выберите ингредиент</option>
           {% for ing in all_ingredients %}
-          <option value="{{ ing.id }}" {% if row.id|stringformat:'s' == ing.id|stringformat:'s' %}selected{% endif %}>{{ ing.title }}</option>
+          <option value="{{ ing.id }}" {% if row.id|stringformat:'s' == ing.id|stringformat:'s' %}selected{% endif %}>
+            {{ ing.title }}
+          </option>
           {% endfor %}
         </select>
+        {% for err in row.id_errors %}
+        <div class="invalid-feedback d-block">{{ err }}</div>
+        {% endfor %}
       </div>
       <div class="col-md-3">
-        <input type="number" step="0.01" min="0.01" name="ingredient_quantity" value="{{ row.quantity }}" class="form-control" placeholder="Кол-во">
+        <input
+          type="number"
+          step="0.01"
+          min="0.01"
+          name="ingredient_quantity"
+          value="{{ row.quantity }}"
+          class="form-control {% if row.quantity_errors %}is-invalid{% endif %}"
+          placeholder="Кол-во"
+        >
+        {% for err in row.quantity_errors %}
+        <div class="invalid-feedback d-block">{{ err }}</div>
+        {% endfor %}
       </div>
       <div class="col-md-3">
-        <select name="ingredient_unit" class="form-select">
+        <select name="ingredient_unit" class="form-select {% if row.unit_errors %}is-invalid{% endif %}">
           {% for u in allowed_units %}
           <option value="{{ u }}" {% if row.unit == u %}selected{% endif %}>{{ u }}</option>
           {% endfor %}
         </select>
+        {% for err in row.unit_errors %}
+        <div class="invalid-feedback d-block">{{ err }}</div>
+        {% endfor %}
       </div>
       <div class="col-md-1">
         <button type="button" class="btn btn-outline-danger btn-sm remove-row-btn">×</button>
@@ -30,13 +50,16 @@
     {% endfor %}
   </div>
   <template id="ingredient-row-template">
-    <div class="row g-2 align-items-center ingredient-row">
+    <div class="row g-2 align-items-start ingredient-row">
       <div class="col-md-5">
         <select name="ingredient_id" class="form-select">
+          <option value="">Выберите ингредиент</option>
           {% for ing in all_ingredients %}<option value="{{ ing.id }}">{{ ing.title }}</option>{% endfor %}
         </select>
       </div>
-      <div class="col-md-3"><input type="number" step="0.01" min="0.01" name="ingredient_quantity" class="form-control" placeholder="Кол-во"></div>
+      <div class="col-md-3">
+        <input type="number" step="0.01" min="0.01" name="ingredient_quantity" class="form-control" placeholder="Кол-во">
+      </div>
       <div class="col-md-3">
         <select name="ingredient_unit" class="form-select">
           {% for u in allowed_units %}<option value="{{ u }}">{{ u }}</option>{% endfor %}
