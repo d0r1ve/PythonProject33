@@ -1,0 +1,21 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+*.sqlite3
+backend/media/recipes/
+backend/staticfiles/
+
+# Node / Vite
+source/node_modules/
+source/dist/
+source/.env
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

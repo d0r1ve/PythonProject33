@@ -1,0 +1,25 @@
+<div class="mb-4">
+  <h2 class="h5 mb-2">Изображения (минимум 2, мин. 500x500, до 2 МБ)</h2>
+  {% if recipe and recipe.images.all %}
+  <div class="row g-3 mb-3">
+    {% for img in recipe.images.all %}
+    <div class="col-md-3">
+      <div class="card p-2 h-100">
+        <img src="/media/{{ img.thumbnail }}" alt="Фото" class="img-fluid rounded mb-2">
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="default_image_choice" value="existing:{{ img.id }}" id="def_ex_{{ img.id }}" {% if img.is_default %}checked{% endif %}>
+          <label class="form-check-label small" for="def_ex_{{ img.id }}">По умолчанию</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="delete_image_ids" value="{{ img.id }}" id="del_img_{{ img.id }}">
+          <label class="form-check-label small text-danger" for="del_img_{{ img.id }}">Удалить</label>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <input id="admin-images-input" type="file" name="images" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control {% if errors.images %}is-invalid{% endif %}">
+  {% for err in errors.images %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+  <div id="new-images-preview" class="row g-2 mt-2"></div>
+</div>

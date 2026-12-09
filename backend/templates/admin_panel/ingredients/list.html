@@ -1,0 +1,31 @@
+{% include "admin_panel/partials/head.html" %}
+{% include "admin_panel/partials/navbar.html" %}
+<main class="container pb-5">
+  <h1 class="h3 mb-3">Ингредиенты</h1>
+  {% include "admin_panel/ingredients/_form.html" %}
+  <div class="table-responsive bg-white rounded border">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr><th>ID</th><th>Название</th><th>Ед. изм.</th><th class="text-end">Действия</th></tr></thead>
+      <tbody>
+        {% for ing in ingredients %}
+        <tr>
+          <td>{{ ing.id }}</td>
+          <td>{{ ing.title }}</td>
+          <td>{{ ing.unit }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              <a href="?edit={{ ing.id }}" class="btn btn-outline-dark btn-sm">Редактировать</a>
+              <form method="post" action="{% url 'admin_ingredient_delete' ing.id %}">{% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Удалить</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center py-4 text-muted">Ингредиентов пока нет.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+{% include "admin_panel/partials/footer.html" %}

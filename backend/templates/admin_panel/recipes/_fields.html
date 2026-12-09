@@ -1,0 +1,42 @@
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <label class="form-label">Название (до 20 символов)</label>
+    <input type="text" name="title" value="{{ form_data.fields.title|default:'' }}" class="form-control {% if errors.title %}is-invalid{% endif %}">
+    {% for err in errors.title %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Категория</label>
+    <select name="category_id" class="form-select {% if errors.category_id %}is-invalid{% endif %}">
+      <option value="">Выберите категорию</option>
+      {% for cat in categories %}
+      <option value="{{ cat.id }}" {% if form_data.fields.category_id|stringformat:'s' == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    {% for err in errors.category_id %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+  </div>
+  <div class="col-12">
+    <label class="form-label">Описание (50–250 символов)</label>
+    <textarea name="description" rows="3" class="form-control {% if errors.description %}is-invalid{% endif %}">{{ form_data.fields.description|default:'' }}</textarea>
+    {% for err in errors.description %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Время (минуты)</label>
+    <input type="number" min="1" name="cooking_time" value="{{ form_data.fields.cooking_time|default:'' }}" class="form-control {% if errors.cooking_time %}is-invalid{% endif %}">
+    {% for err in errors.cooking_time %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Сложность</label>
+    <select name="difficulty" class="form-select {% if errors.difficulty %}is-invalid{% endif %}">
+      <option value="">Выберите сложность</option>
+      <option value="легко" {% if form_data.fields.difficulty == 'легко' %}selected{% endif %}>легко</option>
+      <option value="средне" {% if form_data.fields.difficulty == 'средне' %}selected{% endif %}>средне</option>
+      <option value="сложно" {% if form_data.fields.difficulty == 'сложно' %}selected{% endif %}>сложно</option>
+    </select>
+    {% for err in errors.difficulty %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Цена (пусто/0 или >100)</label>
+    <input type="number" step="0.01" name="price" value="{{ form_data.fields.price|default:'' }}" class="form-control {% if errors.price %}is-invalid{% endif %}">
+    {% for err in errors.price %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+  </div>
+</div>

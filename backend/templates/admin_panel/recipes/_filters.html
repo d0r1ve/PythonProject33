@@ -1,0 +1,45 @@
+<form method="get" class="row g-2 align-items-end mb-4 bg-white p-3 rounded border">
+  <div class="col-md-2">
+    <label class="form-label small">Сложность</label>
+    <select name="difficulty" class="form-select form-select-sm">
+      <option value="">Любая</option>
+      <option value="легко" {% if filters.difficulty == 'легко' %}selected{% endif %}>легко</option>
+      <option value="средне" {% if filters.difficulty == 'средне' %}selected{% endif %}>средне</option>
+      <option value="сложно" {% if filters.difficulty == 'сложно' %}selected{% endif %}>сложно</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">Время</label>
+    <select name="time_range" class="form-select form-select-sm">
+      <option value="">Любое</option>
+      <option value="under_15" {% if filters.time_range == 'under_15' %}selected{% endif %}>до 15 мин</option>
+      <option value="60_120" {% if filters.time_range == '60_120' %}selected{% endif %}>60–120 мин</option>
+      <option value="over_120" {% if filters.time_range == 'over_120' %}selected{% endif %}>свыше 120 мин</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small">Категория</label>
+    <select name="category_id" class="form-select form-select-sm">
+      <option value="">Все категории</option>
+      {% for cat in categories %}
+      <option value="{{ cat.id }}" {% if filters.category_id == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">Макс. цена (0 = без огр.)</label>
+    <input type="number" step="0.01" min="0" name="price_max" value="{{ filters.price_max }}" class="form-control form-control-sm" placeholder="0">
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small">Сортировка</label>
+    <select name="sort" class="form-select form-select-sm">
+      <option value="newest_desc" {% if filters.sort == 'newest_desc' %}selected{% endif %}>Сначала новые</option>
+      <option value="newest_asc" {% if filters.sort == 'newest_asc' %}selected{% endif %}>Сначала старые</option>
+      <option value="time_asc" {% if filters.sort == 'time_asc' %}selected{% endif %}>Время (возр.)</option>
+      <option value="time_desc" {% if filters.sort == 'time_desc' %}selected{% endif %}>Время (убыв.)</option>
+    </select>
+  </div>
+  <div class="col-md-1 d-grid">
+    <button type="submit" class="btn btn-dark btn-sm">Найти</button>
+  </div>
+</form>

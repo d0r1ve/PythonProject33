@@ -1,0 +1,19 @@
+{% load static %}
+{% include "admin_panel/partials/head.html" %}
+{% include "admin_panel/partials/navbar.html" %}
+<main class="container pb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">{{ page_title }}</h1>
+    <a href="{% url 'admin_recipes' %}" class="btn btn-outline-secondary">К списку</a>
+  </div>
+  <form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded border" novalidate>
+    {% csrf_token %}
+    {% include "admin_panel/recipes/_fields.html" %}
+    {% include "admin_panel/recipes/_images_field.html" %}
+    {% include "admin_panel/recipes/_ingredients_field.html" %}
+    {% include "admin_panel/recipes/_steps_field.html" %}
+    <button type="submit" class="btn btn-dark">Сохранить рецепт</button>
+  </form>
+</main>
+<script src="{% static 'admin/recipe_form.js' %}"></script>
+{% include "admin_panel/partials/footer.html" %}

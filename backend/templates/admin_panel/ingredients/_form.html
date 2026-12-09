@@ -1,0 +1,28 @@
+<form method="post" class="bg-white p-3 rounded border mb-4" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="ingredient_id" value="{{ editing.id|default:'' }}">
+  <div class="row g-2 align-items-start">
+    <div class="col-md-5">
+      <input
+        type="text"
+        name="title"
+        value="{{ title_val }}"
+        placeholder="Название (до 20 символов)"
+        class="form-control {% if errors.title %}is-invalid{% endif %}"
+      >
+      {% for err in errors.title %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+    </div>
+    <div class="col-md-3">
+      <select name="unit" class="form-select {% if errors.unit %}is-invalid{% endif %}">
+        {% for u in allowed_units %}
+        <option value="{{ u }}" {% if unit_val == u %}selected{% endif %}>{{ u }}</option>
+        {% endfor %}
+      </select>
+      {% for err in errors.unit %}<div class="invalid-feedback d-block">{{ err }}</div>{% endfor %}
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button type="submit" class="btn btn-dark">{% if editing %}Сохранить{% else %}Добавить{% endif %}</button>
+      {% if editing %}<a href="{% url 'admin_ingredients' %}" class="btn btn-outline-secondary">Отмена</a>{% endif %}
+    </div>
+  </div>
+</form>

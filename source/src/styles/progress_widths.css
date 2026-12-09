@@ -1,0 +1,12 @@
+.progress-fill[data-percent="0"] { width: 0%; }
+.progress-fill[data-percent="10"], .progress-fill[data-percent="11"], .progress-fill[data-percent="12"] { width: 12%; }
+.progress-fill[data-percent="20"] { width: 20%; }
+.progress-fill[data-percent="25"] { width: 25%; }
+.progress-fill[data-percent="33"] { width: 33%; }
+.progress-fill[data-percent="40"] { width: 40%; }
+.progress-fill[data-percent="50"] { width: 50%; }
+.progress-fill[data-percent="60"] { width: 60%; }
+.progress-fill[data-percent="67"] { width: 67%; }
+.progress-fill[data-percent="75"] { width: 75%; }
+.progress-fill[data-percent="80"] { width: 80%; }
+.progress-fill[data-percent="100"] { width: 100%; }

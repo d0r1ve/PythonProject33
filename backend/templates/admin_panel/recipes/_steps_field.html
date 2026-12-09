@@ -1,0 +1,33 @@
+<div class="mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">Шаги приготовления</h2>
+    <button type="button" id="add-step-btn" class="btn btn-outline-dark btn-sm">+ Добавить шаг</button>
+  </div>
+  {% for key, msgs in errors.items %}
+    {% if "steps." in key %}
+    <div class="alert alert-danger py-1 small">{{ msgs.0 }}</div>
+    {% endif %}
+  {% endfor %}
+  <div id="steps-container" class="d-flex flex-column gap-2">
+    {% for step in form_data.steps %}
+    <div class="row g-2 align-items-start step-row">
+      <div class="col-md-4">
+        <input type="text" name="step_title" value="{{ step.title }}" class="form-control" placeholder="Название шага (до 40)">
+      </div>
+      <div class="col-md-7">
+        <input type="text" name="step_description" value="{{ step.description }}" class="form-control" placeholder="Описание шага (до 255)">
+      </div>
+      <div class="col-md-1">
+        <button type="button" class="btn btn-outline-danger btn-sm remove-row-btn">×</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <template id="step-row-template">
+    <div class="row g-2 align-items-start step-row">
+      <div class="col-md-4"><input type="text" name="step_title" class="form-control" placeholder="Название шага (до 40)"></div>
+      <div class="col-md-7"><input type="text" name="step_description" class="form-control" placeholder="Описание шага (до 255)"></div>
+      <div class="col-md-1"><button type="button" class="btn btn-outline-danger btn-sm remove-row-btn">×</button></div>
+    </div>
+  </template>
+</div>

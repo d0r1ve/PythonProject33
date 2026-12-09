@@ -1,0 +1,12 @@
+{% include "admin_panel/partials/head.html" %}
+{% include "admin_panel/partials/navbar.html" %}
+<main class="container pb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Рецепты</h1>
+    <a href="{% url 'admin_recipe_create' %}" class="btn btn-dark">Создать рецепт</a>
+  </div>
+  {% include "admin_panel/recipes/_filters.html" %}
+  {% include "admin_panel/recipes/_table.html" %}
+  {% include "admin_panel/partials/pagination.html" %}
+</main>
+{% include "admin_panel/partials/footer.html" %}
